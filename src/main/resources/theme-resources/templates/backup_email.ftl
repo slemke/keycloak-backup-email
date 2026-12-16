@@ -18,6 +18,7 @@
                         id="email" 
                         type="text" 
                         name="email" 
+                        value="${backupEmail!}"
                         placeholder="${msg("email")}"
                         class="${properties.kcInputClass!}"
                         autofocus 

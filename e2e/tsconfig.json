@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noEmit": true,
+    // TypeScript 6+ no longer loads @types packages on its own
+    "types": ["node"],
+    // keycloak-testcontainer 0.2.2 ships type definitions with a broken import path
+    "skipLibCheck": true
+  },
+  "include": ["*.ts", "tests/**/*.ts"]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "keycloak-backup-email-e2e",
+  "private": true,
+  "description": "Browser tests of the backup email form against a real Keycloak (see README)",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "keycloak-testcontainer": "0.2.2"
+  },
+  "overrides": {
+    "testcontainers": "12.2.3"
+  }
+}
