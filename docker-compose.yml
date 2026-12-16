@@ -1,16 +1,39 @@
-version: '3.3'
+# Local development only: fixed admin and demo-user passwords, bound to localhost.
+#
+#   mvn verify && docker compose up --wait
+#
+# Try the backup email flow (demo realm "backup-email-demo"):
+#   http://localhost:8080/realms/backup-email-demo/account   log in as alice / alice
+# More realms in dev/realms: backup-email-en and backup-email-de (users see README, password "test").
+#
+# Admin console (realm "master", admin user only; alice does not exist there):
+#   http://localhost:8080/admin   log in as admin / admin
+#
+# After a rebuild: "docker compose restart keycloak" loads the new jar.
+# Data is kept in a volume: "docker compose down -v" resets alice.
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:latest
-    build: .
-    ports:
-      - "8080:8080"
+    # keep in line with the Keycloak version in pom.xml
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: ["start-dev", "--import-realm"]
     environment:
-      - KC_HOSTNAME=localhost
-      - KEYCLOAK_ADMIN=admin
-      - KEYCLOAK_ADMIN_PASSWORD=admin
-    command:
-      - start-dev
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
     volumes:
-      - ./build/libs:/opt/keycloak/providers
-      - ./themes:/opt/keycloak/themes
+      # a folder, not the jar file: Docker Desktop loses a file mount when the build replaces the file
+      - ./dev/providers:/opt/keycloak/providers:ro
+      - keycloak-data:/opt/keycloak/data
+      - ./dev/realms:/opt/keycloak/data/import:ro
+    healthcheck:
+      # the image has no curl; ask the management port's readiness endpoint via bash
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  keycloak-data:
